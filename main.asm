@@ -476,9 +476,29 @@ FillStartInventory::
 	jr z, .loop
 	ld c, a
 	push hl
+	ld a, b
+	cp PROGRESSIVE_CARD_KEY
+	jr z, .giveSingles
+	cp TEN_COINS
+	jr z, .giveSingles
+	cp TWENTY_COINS
+	jr z, .giveSingles
+	cp HUNDRED_COINS
+	jr z, .giveSingles
 	push bc
 	call GiveItem
 	pop bc
+	jr .nextItem
+.giveSingles
+	; These items apply their effect once per GiveItem call.
+	push bc
+	ld c, 1
+	call GiveItem
+	pop bc
+	jr nc, .nextItem
+	dec c
+	jr nz, .giveSingles
+.nextItem
 	pop hl
 	jr .loop
 
