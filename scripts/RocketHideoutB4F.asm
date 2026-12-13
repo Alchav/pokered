@@ -27,7 +27,7 @@ RocketHideout4Script_45525:
 RocketHideoutB4F_ScriptPointers:
 	dw RocketHideout4Script0
 	dw DisplayEnemyTrainerTextAndStartBattle
-	dw EndTrainerBattle
+	dw RocketHideout4EndTrainerBattle
 	dw RocketHideout4Script3
 	dw RocketHideout4Script4
 	dw RocketHideout4Script5
@@ -39,6 +39,18 @@ RocketHideoutB4F_ScriptPointers:
 	dw RocketHideout4Script11
 	dw RocketHideout4Script12
 	dw RocketHideout4Script13
+
+RocketHideout4EndTrainerBattle:
+	call EndTrainerBattle
+	CheckEvent EVENT_BEAT_ROCKET_HIDEOUT_4_TRAINER_2
+	ret z
+	CheckAndSetEvent EVENT_ROCKET_DROPPED_LIFT_KEY
+	ret nz
+	ld a, HS_ROCKET_HIDEOUT_B4F_ITEM_5
+	ld [wMissableObjectIndex], a
+	predef ShowObject
+	call UpdateSprites
+	ret
 
 RocketHideout4Script3:
 	ld a, [wIsInBattle]
@@ -398,13 +410,7 @@ RocketHideout4Trainer0BeforeText:
 
 RocketHideout4Trainer0EndBattleText:
 	text_far _RocketHideout4EndBattleText4
-	text_promptbutton
-	text_asm
-	SetEvent EVENT_ROCKET_DROPPED_LIFT_KEY
-	ld a, HS_ROCKET_HIDEOUT_B4F_ITEM_5
-	ld [wMissableObjectIndex], a
-	predef ShowObject
-	jp TextScriptEnd
+	text_end
 
 RocketHideout4Trainer0AfterText:
 	text_asm
